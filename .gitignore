@@ -134,3 +134,10 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Cypress example files
+cypress/e2e/1-getting-started/*
+cypress/e2e/2-advanced-examples/*
+cypress/fixtures/example.json
+cypress/screenshots/*
+cypress/videos/*
