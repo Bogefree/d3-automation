@@ -23,3 +23,16 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+
+declare namespace Cypress {
+  interface Chainable {
+    changeFilter(filter: string): Chainable<void>;
+  }
+}
+
+// Add a custom command to change the filter in list view
+Cypress.Commands.add("changeFilter", (filter) => {
+  cy.get('[data-test-id="sort-by"]').click();
+  cy.contains('div[role="option"]', filter).click();
+  cy.get('[data-test-id="sort-by"]').should("have.attr", "value", filter);
+});

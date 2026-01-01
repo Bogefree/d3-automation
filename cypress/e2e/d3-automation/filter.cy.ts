@@ -2,7 +2,11 @@
 
 describe("filter test cases", () => {
   const SEL = {
+    COOKIE_BANNER_ACCEPT:
+      "div[aria-label='Cookie Consent Banner'] .osano-cm-accept-all",
     ITEM_TITLE: "[data-testid='virtuoso-item-list'] div[title]",
+    ITEM_LIST: "[data-testid='virtuoso-item-list']",
+    RADIO_GROUP: "[role='radiogroup']",
     FILTER_TOGGLE: "[data-test-id='traits-filter']",
     FILTER_GROUP_STATUS: "[data-testid='filter-group-status']",
     NO_ITEMS_FOUND: "#firstTip .text",
@@ -10,9 +14,7 @@ describe("filter test cases", () => {
 
   beforeEach(() => {
     cy.visit("/collections/polygon/0xa9a6a3626993d487d2dbda3173cf58ca1a9d9e9f");
-    cy.get(
-      "div[aria-label='Cookie Consent Banner'] .osano-cm-accept-all"
-    ).click();
+    cy.get(SEL.COOKIE_BANNER_ACCEPT).click();
   });
 
   it("FTC-01 Verify Filter Toggle Functionality", () => {
@@ -41,19 +43,18 @@ describe("filter test cases", () => {
     cy.get("button").contains("Status").click();
 
     // "Show all" and "Buy now" buttons are visible
-    cy.get("[role='radiogroup']").contains("Show all").should("be.visible");
-    cy.get("[role='radiogroup']").contains("Buy now").should("be.visible");
+    cy.get(SEL.RADIO_GROUP).contains("Show all").should("be.visible");
+    cy.get(SEL.RADIO_GROUP).contains("Buy now").should("be.visible");
     // Sort by Rare to Common
-    cy.get('[data-test-id="sort-by"]').click();
-    cy.contains('div[role="option"]', "Rare to Common").click();
+    cy.changeFilter("Rare to Common");
 
     // Confirm at least one unlisted item before applying filters
-    cy.get('[data-testid="virtuoso-item-list"]')
+    cy.get(SEL.ITEM_LIST)
       .contains(".text-secondary", "Unlisted")
       .should("be.visible");
 
     // Select filter "Buy now"
-    cy.get("[role='radiogroup']").contains("Buy now").click();
+    cy.get(SEL.RADIO_GROUP).contains("Buy now").click();
     // Wait for filter results
     cy.wait("@filterResults");
 
@@ -65,7 +66,7 @@ describe("filter test cases", () => {
     // Wait for skeletons to be gone and actual prices visible
     cy.wait(1000); // This could be improved to wait for the skeleton to disappear
 
-    cy.get("[data-testid='virtuoso-item-list']").each(($card) => {
+    cy.get(SEL.ITEM_LIST).each(($card) => {
       cy.wrap($card)
         .find(".font-semibold > span.text")
         .should("be.visible")
@@ -98,8 +99,8 @@ describe("filter test cases", () => {
     cy.get("button").contains("Status").click();
 
     // "Show all" and "Buy now" buttons are visible
-    cy.get("[role='radiogroup']").contains("Show all").should("be.visible");
-    cy.get("[role='radiogroup']").contains("Buy now").should("be.visible");
+    cy.get(SEL.RADIO_GROUP).contains("Show all").should("be.visible");
+    cy.get(SEL.RADIO_GROUP).contains("Buy now").should("be.visible");
 
     // Confirm at least one unlisted item before applying filters
     cy.get('[data-testid="virtuoso-item-list"]')
@@ -107,7 +108,7 @@ describe("filter test cases", () => {
       .should("have.length.at.least", 5); // Ensure there are enough items to filter
 
     // Select filter "Buy now"
-    cy.get("[role='radiogroup']").contains("Buy now").click();
+    cy.get(SEL.RADIO_GROUP).contains("Buy now").click();
     // Wait for filter results
     cy.wait("@filterResults");
 
@@ -148,9 +149,7 @@ describe("filter test cases", () => {
     cy.wait(1000);
     // Verify displayed listings - Only items listed on Magic Eden
     // NOTE: Didn't find a reliable way to verify marketplace per item in the UI or API response
-    cy.get("[data-testid='virtuoso-item-list']")
-      .children()
-      .should("have.length.at.least", 1);
+    cy.get(SEL.ITEM_LIST).children().should("have.length.at.least", 1);
 
     // Verify the page URL contains marketplaces parameter with magicEden
     cy.url().should("include", "marketplaces");
