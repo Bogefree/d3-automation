@@ -27,6 +27,7 @@
 declare namespace Cypress {
   interface Chainable {
     changeFilter(filter: string): Chainable<void>;
+    acceptCookieBanner(): Chainable<void>;
   }
 }
 
@@ -35,4 +36,10 @@ Cypress.Commands.add("changeFilter", (filter) => {
   cy.get('[data-test-id="sort-by"]').click();
   cy.contains('div[role="option"]', filter).click();
   cy.get('[data-test-id="sort-by"]').should("have.attr", "value", filter);
+});
+
+Cypress.Commands.add("acceptCookieBanner", () => {
+  cy.get('div[aria-label="Cookie Consent Banner"]')
+    .find(".osano-cm-accept-all")
+    .click();
 });
